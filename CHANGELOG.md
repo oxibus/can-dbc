@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [12.0.0](https://github.com/oxibus/can-dbc/compare/v11.0.0...v12.0.0) - 2026-12-27
+
+### Added
+
+- [**breaking**] support attribute values of node to environment variable relations ([#100](https://github.com/oxibus/can-dbc/pull/100))
+- [**breaking**] add a separate message ID for `VECTOR__INDEPENDENT_SIG_MSG` ([#94](https://github.com/oxibus/can-dbc/pull/94))
+
+### Fixed
+
+- [**breaking**] keep fractional limits and string types of environment variables ([#97](https://github.com/oxibus/can-dbc/pull/97))
+- [**breaking**] support value descriptions over `i64::MAX` ([#95](https://github.com/oxibus/can-dbc/pull/95))
+
+### Other
+
+- [**breaking**] remove unused API, parse fractional initial values of environment variables ([#98](https://github.com/oxibus/can-dbc/pull/98))
+
 ## [11.0.0](https://github.com/oxibus/can-dbc/compare/v10.0.0...v11.0.0) - 2026-12-27
 
 Message IDs over 16 bits are no longer silently cut, and text is parsed with the standard `FromStr` trait.
