@@ -52,7 +52,6 @@ pedantic = { level = "warn", priority = -1 }
 # Verified allows
 needless_doctest_main = "allow" # README code block contains main function
 missing_errors_doc = "allow"
-try_from_instead_of_from_str = "allow" # `Dbc::try_from(&str)` is the public API
 
 #[patch.crates-io]
 #can-dbc-pest = { path = "../can-dbc-pest" }

@@ -39,7 +39,7 @@ impl TryFrom<Pair<'_, Rule>> for Signal {
         let name = next_string(&mut pairs, Rule::signal_name)?;
         let multiplexer_indicator =
             if let Some(v) = next_optional_rule(&mut pairs, Rule::multiplexer_indicator) {
-                v.as_str().try_into()?
+                v.as_str().parse()?
             } else {
                 MultiplexIndicator::Plain
             };

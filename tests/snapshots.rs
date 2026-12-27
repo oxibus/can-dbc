@@ -156,7 +156,7 @@ fn parse_one_file([path]: [&Path; 1]) {
     let test = get_test_info(path);
     let buffer = fs::read(path).expect("Failed to read DBC file");
     let buffer = test.decode(&buffer);
-    let result = Dbc::try_from(buffer.as_ref());
+    let result = buffer.parse::<Dbc>();
     let is_err = result.is_err();
 
     if let Some(snapshot_path) = test.snapshot_path(is_err) {

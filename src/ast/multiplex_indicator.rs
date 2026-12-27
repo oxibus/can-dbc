@@ -1,4 +1,4 @@
-use std::str;
+use std::str::FromStr;
 
 use crate::parser::DbcError;
 
@@ -15,10 +15,10 @@ pub enum MultiplexIndicator {
     Plain,
 }
 
-impl TryFrom<&str> for MultiplexIndicator {
-    type Error = DbcError;
+impl FromStr for MultiplexIndicator {
+    type Err = DbcError;
 
-    fn try_from(text: &str) -> Result<Self, Self::Error> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         if text == "M" {
             return Ok(Self::Multiplexor);
         }
@@ -37,7 +37,7 @@ impl TryFrom<&str> for MultiplexIndicator {
             }
         }
 
-        Err(Self::Error::UnknownMultiplexIndicator(text.to_string()))
+        Err(DbcError::UnknownMultiplexIndicator(text.to_string()))
     }
 }
 
@@ -47,17 +47,17 @@ mod tests {
 
     #[test]
     fn multiplexer_indicator_test() {
-        let val: MultiplexIndicator = "m34920".try_into().unwrap();
+        let val: MultiplexIndicator = "m34920".parse().unwrap();
         assert_eq!(val, MultiplexIndicator::MultiplexedSignal(34920));
 
-        let val: MultiplexIndicator = "M".try_into().unwrap();
+        let val: MultiplexIndicator = "M".parse().unwrap();
         assert_eq!(val, MultiplexIndicator::Multiplexor);
 
         // Empty string is not a valid multiplexer indicator, so we skip this test
-        // let val: MultiplexIndicator = "".try_into().unwrap();
+        // let val: MultiplexIndicator = "".parse().unwrap();
         // assert_eq!(val, MultiplexIndicator::Plain);
 
-        let val: MultiplexIndicator = "m8M".try_into().unwrap();
+        let val: MultiplexIndicator = "m8M".parse().unwrap();
         assert_eq!(val, MultiplexIndicator::MultiplexorAndMultiplexedSignal(8));
     }
 }
