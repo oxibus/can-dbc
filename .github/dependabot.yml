@@ -5,6 +5,7 @@ updates:
   - package-ecosystem: github-actions
     directory: '/'
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       all-actions-version-updates:
         applies-to: version-updates
@@ -18,6 +19,10 @@ updates:
     directory: '/'
     schedule: { interval: daily, time: '02:00' }
     open-pull-requests-limit: 10
+    # Also bump transitive dependencies in Cargo.lock
+    allow:
+      - dependency-type: all
+    cooldown: { default-days: 7 }
     groups:
       all-cargo-version-updates:
         applies-to: version-updates
@@ -25,3 +30,8 @@ updates:
       all-cargo-security-updates:
         applies-to: security-updates
         patterns: [ '*' ]
+
+  # Update the Rust version in rust-toolchain.toml
+  - package-ecosystem: rust-toolchain
+    directory: '/'
+    schedule: { interval: weekly }

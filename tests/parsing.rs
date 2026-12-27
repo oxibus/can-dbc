@@ -79,7 +79,7 @@ SIG_VALTYPE_ 2000 Signal_8 : 1;
 
 #[test]
 fn dbc_definition_test() {
-    match Dbc::try_from(SAMPLE_DBC) {
+    match SAMPLE_DBC.parse::<Dbc>() {
         Ok(dbc_content) => println!("DBC Content{dbc_content:#?}"),
         Err(e) => panic!("Failed to parse DBC: {e}"),
     }
@@ -87,7 +87,7 @@ fn dbc_definition_test() {
 
 #[test]
 fn lookup_signal_comment() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let comment = dbc_content
         .signal_comment(MessageId::Standard(1840), "Signal_4")
         .expect("Signal comment missing");
@@ -99,14 +99,14 @@ fn lookup_signal_comment() {
 
 #[test]
 fn lookup_signal_comment_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let comment = dbc_content.signal_comment(MessageId::Standard(1840), "Signal_2");
     assert_eq!(None, comment);
 }
 
 #[test]
 fn lookup_message_comment() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let comment = dbc_content
         .message_comment(MessageId::Standard(1840))
         .expect("Message comment missing");
@@ -115,14 +115,14 @@ fn lookup_message_comment() {
 
 #[test]
 fn lookup_message_comment_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let comment = dbc_content.message_comment(MessageId::Standard(2000));
     assert_eq!(None, comment);
 }
 
 #[test]
 fn lookup_value_descriptions_for_signal() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let val_descriptions = dbc_content
         .value_descriptions_for_signal(MessageId::Standard(2000), "Signal_3")
         .expect("Message comment missing");
@@ -136,7 +136,7 @@ fn lookup_value_descriptions_for_signal() {
 
 #[test]
 fn lookup_value_descriptions_for_signal_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let val_descriptions =
         dbc_content.value_descriptions_for_signal(MessageId::Standard(2000), "Signal_2");
     assert_eq!(None, val_descriptions);
@@ -144,7 +144,7 @@ fn lookup_value_descriptions_for_signal_none_when_missing() {
 
 #[test]
 fn lookup_extended_value_type_for_signal() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let extended_value_type =
         dbc_content.extended_value_type_for_signal(MessageId::Standard(2000), "Signal_8");
     assert_eq!(
@@ -155,7 +155,7 @@ fn lookup_extended_value_type_for_signal() {
 
 #[test]
 fn lookup_extended_value_type_for_signal_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let extended_value_type =
         dbc_content.extended_value_type_for_signal(MessageId::Standard(2000), "Signal_1");
     assert_eq!(extended_value_type, None);
@@ -163,22 +163,22 @@ fn lookup_extended_value_type_for_signal_none_when_missing() {
 
 #[test]
 fn lookup_signal_by_name() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let signal = dbc_content.signal_by_name(MessageId::Standard(2000), "Signal_8");
     assert!(signal.is_some());
 }
 
 #[test]
 fn lookup_signal_by_name_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let signal = dbc_content.signal_by_name(MessageId::Standard(2000), "Signal_25");
     assert_eq!(signal, None);
 }
 
 #[test]
 fn lookup_multiplex_indicator_switch() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
-    let multiplexor_switch = dbc_content.message_multiplexor_switch(MessageId::Standard(3040));
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
+    let multiplexor_switch = dbc_content.message_multiplexor_switch(MessageId::Extended(3040));
     assert!(multiplexor_switch.is_ok());
     assert!(multiplexor_switch.as_ref().unwrap().is_some());
     assert_eq!(multiplexor_switch.unwrap().unwrap().name, "Switch");
@@ -186,28 +186,28 @@ fn lookup_multiplex_indicator_switch() {
 
 #[test]
 fn lookup_multiplex_indicator_switch_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let multiplexor_switch = dbc_content.message_multiplexor_switch(MessageId::Standard(1840));
     assert!(multiplexor_switch.unwrap().is_none());
 }
 
 #[test]
 fn lookup_message_attribute() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value = dbc_content.message_attribute(MessageId::Standard(1840), "GenMsgCycleTime");
     assert_eq!(value, Some(&AttributeValue::Uint(100)));
 }
 
 #[test]
 fn lookup_message_attribute_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value = dbc_content.message_attribute(MessageId::Standard(2000), "GenMsgCycleTime");
     assert_eq!(value, None);
 }
 
 #[test]
 fn lookup_signal_attribute() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value =
         dbc_content.signal_attribute(MessageId::Standard(1840), "Signal_4", "GenSigStartValue");
     assert_eq!(value, Some(&AttributeValue::Uint(42)));
@@ -215,7 +215,7 @@ fn lookup_signal_attribute() {
 
 #[test]
 fn lookup_signal_attribute_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value =
         dbc_content.signal_attribute(MessageId::Standard(1840), "Signal_3", "GenSigStartValue");
     assert_eq!(value, None);
@@ -223,7 +223,7 @@ fn lookup_signal_attribute_none_when_missing() {
 
 #[test]
 fn lookup_attribute_default() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     assert_eq!(
         dbc_content.attribute_default("BusType"),
         Some(&AttributeValue::String("AS".to_string()))
@@ -236,13 +236,13 @@ fn lookup_attribute_default() {
 
 #[test]
 fn lookup_attribute_default_none_when_missing() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     assert_eq!(dbc_content.attribute_default("Nonexistent"), None);
 }
 
 #[test]
 fn resolved_message_attribute_uses_assigned_value() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value =
         dbc_content.resolved_message_attribute(MessageId::Standard(1840), "GenMsgCycleTime");
     assert_eq!(value, Some(&AttributeValue::Uint(100)));
@@ -250,7 +250,7 @@ fn resolved_message_attribute_uses_assigned_value() {
 
 #[test]
 fn resolved_message_attribute_falls_back_to_default() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value =
         dbc_content.resolved_message_attribute(MessageId::Standard(2000), "GenMsgCycleTime");
     assert_eq!(value, Some(&AttributeValue::Uint(0)));
@@ -258,14 +258,14 @@ fn resolved_message_attribute_falls_back_to_default() {
 
 #[test]
 fn resolved_message_attribute_none_when_no_value_and_no_default() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value = dbc_content.resolved_message_attribute(MessageId::Standard(2000), "Nonexistent");
     assert_eq!(value, None);
 }
 
 #[test]
 fn resolved_signal_attribute_uses_assigned_value() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value = dbc_content.resolved_signal_attribute(
         MessageId::Standard(1840),
         "Signal_4",
@@ -276,7 +276,7 @@ fn resolved_signal_attribute_uses_assigned_value() {
 
 #[test]
 fn resolved_signal_attribute_falls_back_to_default() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value = dbc_content.resolved_signal_attribute(
         MessageId::Standard(1840),
         "Signal_3",
@@ -287,7 +287,7 @@ fn resolved_signal_attribute_falls_back_to_default() {
 
 #[test]
 fn resolved_signal_attribute_none_when_no_value_and_no_default() {
-    let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
+    let dbc_content = SAMPLE_DBC.parse::<Dbc>().unwrap();
     let value =
         dbc_content.resolved_signal_attribute(MessageId::Standard(1840), "Signal_3", "Nonexistent");
     assert_eq!(value, None);

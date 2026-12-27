@@ -3,11 +3,19 @@ use can_dbc_pest::{Pair, Rule};
 use crate::parser::parse_uint;
 use crate::DbcError;
 
+const EXTENDED_ID_FLAG: u32 = 1 << 31;
+const MAX_STANDARD_ID: u16 = 0x7FF;
+const MAX_EXTENDED_ID: u32 = 0x1FFF_FFFF;
+/// ID of `VECTOR__INDEPENDENT_SIG_MSG`, a pseudo message with signals that do not belong to any
+/// message. It is usually written with the extended bit flag, but not always.
+const INDEPENDENT_SIGNALS_ID: u32 = 1 << 30;
+
 /// CAN id in header of CAN frame.
 /// Must be unique in DBC file.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum MessageId {
+    /// 11 bit standard identifier.
     Standard(u16),
     /// 29 bit extended identifier without the extended bit.
     /// For the raw value of the message id including the bit for extended identifiers use the `raw()` method.
@@ -20,7 +28,7 @@ impl MessageId {
     pub fn raw(self) -> u32 {
         match self {
             Self::Standard(id) => u32::from(id),
-            Self::Extended(id) => id | 1 << 31,
+            Self::Extended(id) => id | EXTENDED_ID_FLAG,
         }
     }
 }
@@ -41,20 +49,21 @@ impl TryFrom<u32> for MessageId {
     /// Create `MessageId` from u32 value including the extended bit flag
     ///
     /// If bit 31 is set, creates an Extended `MessageId` with bits 0-28.
-    /// Otherwise, creates a Standard `MessageId`, erroring if the value is out of range for u16.
+    /// Some DBC files do not set it for extended identifiers, so all values over 11 bits are
+    /// Extended too. Without bit 31, values over 29 bits are out of range, except for the ID of
+    /// `VECTOR__INDEPENDENT_SIG_MSG`, which is `Standard(0)`.
     fn try_from(value: u32) -> Result<Self, Self::Error> {
-        const EXTENDED_ID_FLAG: u32 = 1 << 31;
-        Ok(if value & EXTENDED_ID_FLAG != 0 {
-            Self::Extended(value & 0x1FFF_FFFF)
-        } else {
-            // FIXME: this code seems more correct, but breaks existing tests
-            // let v = u16::try_from(value)
-            //     .map_err(|_| DbcError::MessageIdOutOfRange(u64::from(value)))?;
-            #[expect(clippy::cast_possible_truncation)]
-            let v = value as u16;
-
-            Self::Standard(v)
-        })
+        if value & EXTENDED_ID_FLAG != 0 {
+            return Ok(Self::Extended(value & MAX_EXTENDED_ID));
+        }
+        if value == INDEPENDENT_SIGNALS_ID {
+            return Ok(Self::Standard(0));
+        }
+        match u16::try_from(value) {
+            Ok(id) if id <= MAX_STANDARD_ID => Ok(Self::Standard(id)),
+            _ if value <= MAX_EXTENDED_ID => Ok(Self::Extended(value)),
+            _ => Err(DbcError::MessageIdOutOfRange(value.into())),
+        }
     }
 }
 
@@ -71,7 +80,7 @@ mod tests {
     use can_dbc_pest::Rule;
 
     use crate::test_helpers::*;
-    use crate::MessageId;
+    use crate::{DbcError, MessageId};
 
     #[test]
     #[expect(clippy::unreadable_literal)]
@@ -100,6 +109,31 @@ mod tests {
     fn try_from_u32_extended() {
         let id = MessageId::try_from(2u32 | (1 << 31)).unwrap();
         assert_eq!(id, MessageId::Extended(2));
+    }
+
+    #[test]
+    fn try_from_u32_without_extended_flag() {
+        assert_eq!(
+            MessageId::try_from(0x7FF_u32),
+            Ok(MessageId::Standard(0x7FF))
+        );
+        assert_eq!(
+            MessageId::try_from(0x800_u32),
+            Ok(MessageId::Extended(0x800))
+        );
+        assert_eq!(
+            MessageId::try_from(0x1FFF_FFFF_u32),
+            Ok(MessageId::Extended(0x1FFF_FFFF))
+        );
+        assert_eq!(
+            MessageId::try_from(0x2000_0000_u32),
+            Err(DbcError::MessageIdOutOfRange(0x2000_0000))
+        );
+        // `VECTOR__INDEPENDENT_SIG_MSG`
+        assert_eq!(
+            MessageId::try_from(0x4000_0000_u32),
+            Ok(MessageId::Standard(0))
+        );
     }
 
     #[test]

@@ -123,7 +123,7 @@ CM_ SG_ 193 KLU_R_X "This is a signal comment test";
 CM_ BO_ 34544 "Some Message comment";
 "#;
         let exp = Comment::Message {
-            id: MessageId::Standard(34544),
+            id: MessageId::Extended(34544),
             comment: "Some Message comment".to_string(),
         };
         let val = test_into::<Comment>(def.trim_start(), Rule::comment);

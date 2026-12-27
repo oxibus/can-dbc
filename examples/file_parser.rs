@@ -1,5 +1,4 @@
 use std::borrow::Cow;
-use std::convert::TryFrom;
 use std::fs;
 use std::str::from_utf8;
 
@@ -34,7 +33,7 @@ fn main() {
         Cow::Borrowed(data)
     };
 
-    match Dbc::try_from(data.as_ref()) {
+    match data.parse::<Dbc>() {
         Ok(dbc_content) => println!("{dbc_content:#?}"),
         Err(e) => eprintln!("Error parsing DBC file '{path}': {e}"),
     }

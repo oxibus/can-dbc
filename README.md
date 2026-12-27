@@ -21,7 +21,7 @@ use codegen::Scope;
 
 fn main() {
     let data = fs::read_to_string("./examples/sample.dbc").expect("Unable to read input file");
-    let dbc = Dbc::try_from(data.as_str()).expect("Failed to parse dbc file");
+    let dbc = data.parse::<Dbc>().expect("Failed to parse dbc file");
 
     let mut scope = Scope::new();
     for msg in dbc.messages {

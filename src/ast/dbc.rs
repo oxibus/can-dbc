@@ -1,4 +1,4 @@
-use std::str;
+use std::str::FromStr;
 
 use can_dbc_pest::{DbcParser, Parser as _, Rule};
 
@@ -306,10 +306,10 @@ impl Dbc {
     }
 }
 
-impl<'a> TryFrom<&'a str> for Dbc {
-    type Error = DbcError;
+impl FromStr for Dbc {
+    type Err = DbcError;
 
-    fn try_from(dbc_in: &'a str) -> Result<Self, Self::Error> {
+    fn from_str(dbc_in: &str) -> Result<Self, Self::Err> {
         dbc(dbc_in)
     }
 }
