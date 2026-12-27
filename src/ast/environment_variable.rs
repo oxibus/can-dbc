@@ -115,13 +115,13 @@ EV_ IUV: 0 [-22|20] "mm" 3 7 DUMMY_NODE_VECTOR0 VECTOR_XXX;
     }
 
     #[test]
-    fn fractional_limits() {
-        let def = r#"EV_ Voltage: 1 [-0.5|1.5] "V" -1 3 DUMMY_NODE_VECTOR1 Node0;"#;
+    fn fractional_values() {
+        let def = r#"EV_ Voltage: 1 [-0.5|1.5] "V" 0.25 3 DUMMY_NODE_VECTOR1 Node0;"#;
         let val = test_into::<EnvironmentVariable>(def, Rule::environment_variable);
         assert_eq!(val.typ, EnvType::Float);
         assert_eq!(val.min, NumericValue::Double(-0.5));
         assert_eq!(val.max, NumericValue::Double(1.5));
-        assert_eq!(val.initial_value, NumericValue::Int(-1));
+        assert_eq!(val.initial_value, NumericValue::Double(0.25));
     }
 
     #[test]
