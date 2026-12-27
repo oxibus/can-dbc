@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { submodules: 'recursive' }
+      - run: rustup toolchain install
       - if: github.event_name != 'release' && github.event_name != 'workflow_dispatch'
         uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
@@ -36,7 +37,7 @@ jobs:
       - if: github.event_name != 'release' && github.event_name != 'workflow_dispatch'
         uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
-        with: { tool: 'just,cargo-binstall,cargo-minimal-versions,cargo-hack' }
+        with: { tool: 'just,cargo-binstall' }
       - name: Read MSRV
         id: msrv
         run: echo "value=$(just get-msrv)" >> $GITHUB_OUTPUT
@@ -47,7 +48,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.msrv.outputs.value }}
-      - run: just ci-test-msrv
+      - run: just ci-test-msrv-with-toolchain
 
   coverage:
     name: Code Coverage
@@ -59,6 +60,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with: { tool: 'just,cargo-llvm-cov' }
+      - run: rustup toolchain install
       - run: just ci-coverage
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
@@ -98,7 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup toolchain install
       - name: Publish to crates.io if crate's version is newer
         uses: release-plz/action@v0.5
         id: release

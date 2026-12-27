@@ -1,3 +1,5 @@
+[workspace]
+
 [package]
 name = "can-dbc"
 version = "10.0.0"
