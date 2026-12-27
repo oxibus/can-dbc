@@ -63,7 +63,6 @@ ci-test-msrv-with-toolchain:
 # Clean all build artifacts
 clean:
     cargo clean
-    rm -f Cargo.lock
 
 # Run cargo clippy to lint the code
 clippy *args:
@@ -110,7 +109,7 @@ fmt:
 
 # Reformat all Cargo.toml files using cargo-sort
 fmt-toml *args:  (cargo-install 'cargo-sort')
-    cargo sort --grouped {{args}}
+    cargo sort --workspace --grouped {{args}}
 
 # Get a package field from the metadata
 get-crate-field field package=main_crate:  (assert-cmd 'jq')
@@ -127,7 +126,7 @@ msrv:  (cargo-install 'cargo-msrv')
 _check-msrv-default:
     #!/usr/bin/env bash
     set -euo pipefail
-    # Restore the developer's own Cargo.lock, if any, when done
+    # Restore the committed Cargo.lock when done. It is missing if called by `just msrv`.
     backup="$(mktemp -d)"
     if [ -f Cargo.lock ]; then cp Cargo.lock "$backup/"; fi
     trap 'rm -f Cargo.lock; if [ -f "$backup/Cargo.lock" ]; then cp "$backup/Cargo.lock" .; fi; rm -rf "$backup"' EXIT

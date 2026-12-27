@@ -1,5 +1,9 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
+ci:
+  # pre-commit.ci cannot download the version pinned in rust-toolchain.toml; `just ci-test` checks formatting
+  skip: [ cargo-fmt ]
+
 exclude: |
   (?x)^(
       .+\.(dbc|DBC)
