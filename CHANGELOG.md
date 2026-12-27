@@ -9,16 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [11.0.0](https://github.com/oxibus/can-dbc/compare/v10.0.0...v11.0.0) - 2026-12-27
 
+Message IDs over 16 bits are no longer silently cut, and text is parsed with the standard `FromStr` trait.
+
+**To upgrade from v10:**
+
+- Replace `Dbc::try_from(text)?` with `text.parse::<Dbc>()?`. The error type is still `DbcError`.
+- Look up messages with IDs over 11 bits as `MessageId::Extended`, even if the DBC file does not set the extended flag (bit 31).
+- Replace the `with-serde` feature with `serde`, which is enabled by default.
+
+### Removed
+
+- [**breaking**] remove the deprecated `with-serde` feature, use `serde` instead ([#86](https://github.com/oxibus/can-dbc/pull/86))
+
+### Changed
+
+- [**breaking**] `Dbc` and `MultiplexIndicator` implement `FromStr` instead of `TryFrom<&str>` ([#92](https://github.com/oxibus/can-dbc/pull/92))
+
 ### Fixed
 
-- [**breaking**] do not cut message IDs to 16 bits ([#91](https://github.com/oxibus/can-dbc/pull/91))
+- [**breaking**] do not cut message IDs without the extended flag to 16 bits, which gave wrong and duplicate IDs ([#91](https://github.com/oxibus/can-dbc/pull/91))
+  - IDs of 12 to 29 bits are now `MessageId::Extended`, e.g. `506855454` is `Extended(0x1e36001e)` instead of `Standard(0x1e)`. `raw()` includes the extended flag for them.
+  - IDs over 29 bits are now a `DbcError::MessageIdOutOfRange` error, so files with such IDs no longer parse. The only exception is `0x40000000`, used for `VECTOR__INDEPENDENT_SIG_MSG`, which is still `Standard(0)`.
+  - IDs up to 11 bits, and all IDs with the extended flag, are the same as before.
 
 ### Other
 
+- pin the Rust version and dependencies used by CI, and let Dependabot update them ([#92](https://github.com/oxibus/can-dbc/pull/92))
+- check the minimum supported Rust version only with dependencies that support it ([#92](https://github.com/oxibus/can-dbc/pull/92))
 - do not test on macOS ([#93](https://github.com/oxibus/can-dbc/pull/93))
-- [pre-commit.ci] pre-commit autoupdate ([#89](https://github.com/oxibus/can-dbc/pull/89))
-- [**breaking**] implement `FromStr` instead of `TryFrom<&str>`, make CI reproducible ([#92](https://github.com/oxibus/can-dbc/pull/92))
-- [**breaking**] remove deprecated with-serde feature ([#86](https://github.com/oxibus/can-dbc/pull/86))
+- update pre-commit hooks ([#89](https://github.com/oxibus/can-dbc/pull/89))
 
 ## [10.0.0](https://github.com/oxibus/can-dbc/compare/v9.1.0...v10.0.0) - 2026-07-15
 
