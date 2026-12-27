@@ -35,7 +35,7 @@ mod tests {
 BO_TX_BU_ 12345 : XZY,ABC;
 ";
         let exp = MessageTransmitter {
-            message_id: MessageId::Standard(12345),
+            message_id: MessageId::Extended(12345),
             transmitter: vec!["XZY".to_string(), "ABC".to_string()],
         };
         let val = test_into::<MessageTransmitter>(def.trim_start(), Rule::message_transmitter);
