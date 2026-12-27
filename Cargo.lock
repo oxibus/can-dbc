@@ -83,9 +83,9 @@ dependencies = [
 
 [[package]]
 name = "can-dbc-pest"
-version = "0.8.2"
+version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f905ec8d13d6e0eb11890a540d43b5e35cd0ea622284940692954d8903280bd6"
+checksum = "07ebe24b38bb46b1eaf236479787910a26b2a0361ce3a77d89850ed61eba3cbd"
 dependencies = [
  "encoding_rs",
  "pest",

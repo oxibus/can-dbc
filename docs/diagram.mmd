@@ -91,6 +91,7 @@ erDiagram
     AttributeValueForRelationType {
         NodeToSignal enum(node_name(str)-message_id(MessageId)-signal_name(str)-value(AttributeValue))
         NodeToMessage enum(node_name(str)-message_id(MessageId)-value(AttributeValue))
+        NodeToEnvVariable enum(node_name(str)-variable_name(str)-value(AttributeValue))
     }
 
     AttributeValue {
@@ -223,7 +224,7 @@ erDiagram
 
     AttributeValueForMessage ||--|| MessageId : ""
     AttributeValueForSignal ||--|| MessageId : ""
-    AttributeValueForRelationType ||--|| MessageId : ""
+    AttributeValueForRelationType ||--o| MessageId : ""
 
     AttributeValueForDatabase ||--|| AttributeValue : ""
     AttributeValueForNode ||--|| AttributeValue : ""

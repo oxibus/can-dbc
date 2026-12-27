@@ -5,6 +5,10 @@ use crate::{AttributeValue, MessageId};
 
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[expect(
+    clippy::enum_variant_names,
+    reason = "a variant names both sides of the relation"
+)]
 pub enum AttributeValueForRelationType {
     NodeToSignal {
         node_name: String,
@@ -17,12 +21,17 @@ pub enum AttributeValueForRelationType {
         message_id: MessageId,
         value: AttributeValue,
     },
+    NodeToEnvVariable {
+        node_name: String,
+        variable_name: String,
+        value: AttributeValue,
+    },
 }
 
 impl TryFrom<Pair<'_, Rule>> for AttributeValueForRelationType {
     type Error = DbcError;
 
-    /// Parse `rel_object_data`: `ident ~ signal_var` | `ident ~ env_var_val` | `ident ~ message_id ~ num_str_value`
+    /// Parse `rel_object_data`: `ident ~ signal_var` | `ident ~ message_id ~ num_str_value` | `ident ~ env_var_name ~ num_str_value`
     fn try_from(value: Pair<'_, Rule>) -> Result<Self, Self::Error> {
         if value.as_rule() != Rule::rel_object_data {
             return Err(DbcError::ExpectedRule(
@@ -53,11 +62,17 @@ impl TryFrom<Pair<'_, Rule>> for AttributeValueForRelationType {
                     value,
                 })
             }
-            Rule::env_var_val => {
-                // BU_EV_REL_: ident ~ env_var_val
-                // TODO: This case is not yet defined in AttributeValueForRelationType
-                // For now, return an error or add a new variant
-                Err(DbcError::NotImplemented("BU_EV_REL_ not yet implemented"))
+            Rule::env_var_name => {
+                // BU_EV_REL_: ident ~ env_var_name ~ num_str_value
+                let variable_name = next_pair.as_str().to_string();
+                let value = next(&mut pairs)?.try_into()?;
+                expect_empty(&pairs)?;
+
+                Ok(Self::NodeToEnvVariable {
+                    node_name,
+                    variable_name,
+                    value,
+                })
             }
             Rule::message_id => {
                 // BU_BO_REL_: ident ~ message_id ~ num_str_value
@@ -73,5 +88,27 @@ impl TryFrom<Pair<'_, Rule>> for AttributeValueForRelationType {
             }
             other => Err(DbcError::UnknownRule(other)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_helpers::*;
+    use crate::AttributeValueForRelation;
+
+    #[test]
+    fn node_to_env_variable() {
+        let def = r#"BA_REL_ "ControlUnitEnvVarAttr" BU_EV_REL_ Node0 Voltage "text";"#;
+        let val = test_into::<AttributeValueForRelation>(def, Rule::ba_rel);
+        assert_eq!(val.name, "ControlUnitEnvVarAttr");
+        assert_eq!(
+            val.details,
+            AttributeValueForRelationType::NodeToEnvVariable {
+                node_name: "Node0".to_string(),
+                variable_name: "Voltage".to_string(),
+                value: AttributeValue::String("text".to_string()),
+            }
+        );
     }
 }

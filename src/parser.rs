@@ -34,8 +34,6 @@ pub enum DbcError {
     MultipleMultiplexors,
     #[error("No more parsing rules available")]
     NoMoreRules,
-    #[error("Feature not implemented: {0}")]
-    NotImplemented(&'static str),
     #[error(transparent)]
     Pest(Box<PestError<Rule>>),
     #[error("Signal defined without an associated message")]
