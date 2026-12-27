@@ -23,7 +23,6 @@ new_symbols:
   - SIG_GROUP_
   - SIG_VALTYPE_
   - SIGTYPE_VALTYPE_
-bit_timing: []
 nodes:
   - BMS
 messages:

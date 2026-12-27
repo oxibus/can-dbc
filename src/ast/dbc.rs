@@ -3,11 +3,10 @@ use std::str::FromStr;
 use can_dbc_pest::{DbcParser, Parser as _, Rule};
 
 use crate::ast::{
-    AttributeDefault, AttributeDefinition, AttributeValueForObject, Baudrate, Comment,
-    EnvironmentVariable, EnvironmentVariableData, ExtendedMultiplex, Message, MessageId,
-    MessageTransmitter, MultiplexIndicator, Node, Signal, SignalExtendedValueType,
-    SignalExtendedValueTypeList, SignalGroups, SignalType, SignalTypeRef, Symbol, ValDescription,
-    ValueDescription, ValueTable, Version,
+    AttributeDefault, AttributeDefinition, AttributeValueForObject, Comment, EnvironmentVariable,
+    EnvironmentVariableData, ExtendedMultiplex, Message, MessageId, MessageTransmitter,
+    MultiplexIndicator, Node, Signal, SignalExtendedValueType, SignalExtendedValueTypeList,
+    SignalGroups, Symbol, ValDescription, ValueDescription, ValueTable, Version,
 };
 use crate::parser::{collect_all, DbcError, DbcResult};
 use crate::{AttributeValue, AttributeValueForObjectType, AttributeValueForRelation};
@@ -19,8 +18,6 @@ pub struct Dbc {
     pub version: Version,
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
     pub new_symbols: Vec<Symbol>,
-    /// Baud rate of network
-    pub bit_timing: Option<Vec<Baudrate>>,
     /// CAN network nodes
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
     pub nodes: Vec<Node>,
@@ -36,8 +33,6 @@ pub struct Dbc {
     pub environment_variables: Vec<EnvironmentVariable>,
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
     pub environment_variable_data: Vec<EnvironmentVariableData>,
-    #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
-    pub signal_types: Vec<SignalType>,
     /// Object comments
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
     pub comments: Vec<Comment>,
@@ -72,8 +67,6 @@ pub struct Dbc {
     //categories: Vec<Category>,
     // obsolete + undefined
     //filter: Vec<Filter>,
-    #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
-    pub signal_type_refs: Vec<SignalTypeRef>,
     /// Signal groups define a group of signals within a message
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
     pub signal_groups: Vec<SignalGroups>,
@@ -318,7 +311,6 @@ impl FromStr for Dbc {
 pub(crate) fn dbc(buffer: &str) -> DbcResult<Dbc> {
     let mut version = Version::default();
     let mut new_symbols = vec![];
-    let mut bit_timing = None;
     let mut nodes = vec![];
     let mut value_tables = vec![];
     let mut messages: Vec<Message> = vec![];
@@ -351,11 +343,6 @@ pub(crate) fn dbc(buffer: &str) -> DbcResult<Dbc> {
                 Rule::new_symbols => {
                     let symbols: Vec<Symbol> = collect_all::<Symbol>(&mut pairs.into_inner())?;
                     new_symbols.extend(symbols);
-                }
-                Rule::bit_timing => {
-                    let _inner_pairs = pairs.into_inner();
-                    // For now, just return empty vec since bit-timing parsing is not implemented
-                    bit_timing = Some(vec![]);
                 }
                 Rule::nodes => nodes = collect_all::<Node>(&mut pairs.into_inner())?,
                 Rule::message => messages.push(pairs.try_into()?),
@@ -429,8 +416,8 @@ pub(crate) fn dbc(buffer: &str) -> DbcResult<Dbc> {
                     environment_variables.push(pairs.try_into()?);
                 }
                 Rule::env_var_data => environment_variable_data.push(pairs.try_into()?),
-                Rule::EOI => {
-                    // ignore
+                Rule::bit_timing | Rule::EOI => {
+                    // Bit timing is obsolete, but its keyword is required
                 }
                 other => Err(DbcError::UnknownRule(other))?,
             }
@@ -440,14 +427,12 @@ pub(crate) fn dbc(buffer: &str) -> DbcResult<Dbc> {
     Ok(Dbc {
         version,
         new_symbols,
-        bit_timing,
         nodes,
         value_tables,
         messages,
         message_transmitters,
         environment_variables,
         environment_variable_data,
-        signal_types: vec![], // TODO
         comments,
         attribute_definitions,
         relation_attribute_definitions,
@@ -460,7 +445,6 @@ pub(crate) fn dbc(buffer: &str) -> DbcResult<Dbc> {
         attribute_values_signal,
         attribute_values_env,
         value_descriptions,
-        signal_type_refs: vec![], // TODO
         signal_groups,
         signal_extended_value_type_list,
         extended_multiplex,

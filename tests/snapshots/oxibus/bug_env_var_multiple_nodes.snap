@@ -4,7 +4,6 @@ source: tests/snapshots.rs
 version: ""
 new_symbols:
   - EV_
-bit_timing: []
 nodes:
   - Node0
   - Node1

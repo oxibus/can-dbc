@@ -2,4 +2,3 @@
 source: tests/snapshots.rs
 ---
 version: ""
-bit_timing: []

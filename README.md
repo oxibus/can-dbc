@@ -53,14 +53,14 @@ cargo run --example file_parser -- --input examples/sample.dbc
 
 - [x] `version`
 - [x] `new_symbols`
-- [x] `bit_timing` *(deprecated but mandatory)*
+- [ ] `bit_timing` *(obsolete, its values are ignored)*
 - [x] `nodes`
 - [x] `value_tables`
 - [x] `messages`
 - [x] `message_transmitters`
 - [x] `environment_variables`
 - [x] `environment_variables_data`
-- [x] `signal_types`
+- [ ] `signal_types`
 - [x] `comments`
 - [x] `attribute_definitions`
 - [ ] `sigtype_attr_list` *(format missing documentation)*
@@ -70,7 +70,7 @@ cargo run --example file_parser -- --input examples/sample.dbc
 - [ ] `category_definitions` *(deprecated)*
 - [ ] `categories` *(deprecated)*
 - [ ] `filter` *(deprecated)*
-- [x] `signal_type_refs`
+- [ ] `signal_type_refs`
 - [x] `signal_groups`
 - [x] `signal_extended_value_type_list`
 
