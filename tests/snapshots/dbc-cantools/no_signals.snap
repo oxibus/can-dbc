@@ -2,7 +2,6 @@
 source: tests/snapshots.rs
 ---
 version: "HIPBNYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY/4/%%%/4/'%**4YYY///"
-bit_timing: []
 nodes:
   - Node
   - TestNode

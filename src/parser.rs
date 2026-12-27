@@ -12,6 +12,7 @@ pub type DbcResult<T> = Result<T, DbcError>;
 
 /// Error type for DBC parsing operations
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
+#[non_exhaustive]
 pub enum DbcError {
     #[error("No more rules expected, but found: {0:?}")]
     ExpectedEmpty(Rule),
