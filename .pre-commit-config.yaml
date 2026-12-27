@@ -1,9 +1,5 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
-ci:
-  # pre-commit.ci cannot download the version pinned in rust-toolchain.toml; `just ci-test` checks formatting
-  skip: [ cargo-fmt ]
-
 exclude: |
   (?x)^(
       .+\.(dbc|DBC)
@@ -41,7 +37,9 @@ repos:
       - id: cargo-fmt
         name: Rust Format
         description: "Automatically format Rust code with cargo fmt"
-        entry: sh -c "cargo fmt --all"
+        # pre-commit.ci cannot download the version pinned in rust-toolchain.toml.
+        # Rustup ignores that file outside of the repo, and uses the preinstalled Rust.
+        entry: sh -c 'cd / && cargo fmt --all --manifest-path "$OLDPWD/Cargo.toml"'
         language: rust
         pass_filenames: false
 
