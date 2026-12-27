@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [11.0.0](https://github.com/oxibus/can-dbc/compare/v10.0.0...v11.0.0) - 2026-12-27
+
+### Fixed
+
+- [**breaking**] do not cut message IDs to 16 bits ([#91](https://github.com/oxibus/can-dbc/pull/91))
+
+### Other
+
+- do not test on macOS ([#93](https://github.com/oxibus/can-dbc/pull/93))
+- [pre-commit.ci] pre-commit autoupdate ([#89](https://github.com/oxibus/can-dbc/pull/89))
+- [**breaking**] implement `FromStr` instead of `TryFrom<&str>`, make CI reproducible ([#92](https://github.com/oxibus/can-dbc/pull/92))
+- [**breaking**] remove deprecated with-serde feature ([#86](https://github.com/oxibus/can-dbc/pull/86))
+
 ## [10.0.0](https://github.com/oxibus/can-dbc/compare/v9.1.0...v10.0.0) - 2026-07-15
 
 ### Added
