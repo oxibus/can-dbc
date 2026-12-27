@@ -168,8 +168,12 @@ fn parse_one_file([path]: [&Path; 1]) {
             },
             {
                 match result {
-                    Ok(v) => assert_yaml_snapshot!(test.file_name(is_err), v),
-                    Err(e) => assert_debug_snapshot!(test.file_name(is_err), e.to_string()),
+                    Ok(v) => {
+                        assert_yaml_snapshot!(test.file_name(is_err), v);
+                    }
+                    Err(e) => {
+                        assert_debug_snapshot!(test.file_name(is_err), e.to_string());
+                    }
                 }
             }
         }

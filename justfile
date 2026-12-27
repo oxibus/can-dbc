@@ -110,7 +110,7 @@ fmt:
 
 # Reformat all Cargo.toml files using cargo-sort
 fmt-toml *args:  (cargo-install 'cargo-sort')
-    cargo sort --workspace --grouped {{args}}
+    cargo sort --grouped {{args}}
 
 # Get a package field from the metadata
 get-crate-field field package=main_crate:  (assert-cmd 'jq')
@@ -124,15 +124,18 @@ msrv:  (cargo-install 'cargo-msrv')
     cargo msrv find --write-msrv --ignore-lockfile -- {{just}} _check-msrv-default
 
 # Compile the crate's default features using a dynamically generated minimal Cargo.lock
-_check-msrv-default:  (cargo-install 'cargo-minimal-versions') (cargo-install 'cargo-hack')
+_check-msrv-default:
     #!/usr/bin/env bash
     set -euo pipefail
-    # cargo-msrv probes with rustup, but nested cargo subcommands may otherwise
-    # fall back to the default Cargo and emit flags unsupported by the candidate rustc.
-    toolchain="$(rustc --version | cut -d' ' -f2)"
-    export RUSTUP_TOOLCHAIN="$toolchain"
-    export CARGO="$(rustup which --toolchain "$toolchain" cargo)"
-    cargo minimal-versions check --direct --package {{main_crate}}
+    # Restore the developer's own Cargo.lock, if any, when done
+    backup="$(mktemp -d)"
+    if [ -f Cargo.lock ]; then cp Cargo.lock "$backup/"; fi
+    trap 'rm -f Cargo.lock; if [ -f "$backup/Cargo.lock" ]; then cp "$backup/Cargo.lock" .; fi; rm -rf "$backup"' EXIT
+    # Lowest direct dependencies, and only transitive ones that support our MSRV
+    CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback rustup run nightly cargo update -Z direct-minimal-versions
+    # pest -> pest_stack_guard -> psm: newer versions need edition 2024 (Rust 1.85), but do not declare it
+    rustup run nightly cargo update psm --precise 0.1.27
+    cargo check --locked --package {{main_crate}}
 
 # Run cargo-release
 release *args='':  (cargo-install 'release-plz')
