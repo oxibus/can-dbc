@@ -10,8 +10,15 @@ erDiagram
         environment_variable_data[] EnvironmentVariableData(env_var_name(str)-data_size(u64))
         comments[] Comment
         attribute_definitions[] AttributeDefinition
+        relation_attribute_definitions[] AttributeDefinition
         attribute_defaults[] AttributeDefault(name(str)-value(AttributeValue))
-        attribute_values[] AttributeValueForObject(name(str)-value(AttributeValuedForObjectType))
+        relation_attribute_defaults[] AttributeDefault(name(str)-value(AttributeValue))
+        relation_attribute_values[] AttributeValueForRelation(name(str)-details(AttributeValueForRelationType))
+        attribute_values_database[] AttributeValueForDatabase
+        attribute_values_node[] AttributeValueForNode
+        attribute_values_message[] AttributeValueForMessage
+        attribute_values_signal[] AttributeValueForSignal
+        attribute_values_env[] AttributeValueForEnvVariable
         value_descriptions[] ValueDescription
         signal_groups[] SignalGroups
         signal_extended_value_type_list[] SignalExtendedValueTypeList
@@ -27,8 +34,8 @@ erDiagram
         value_type ValueType[Signed-Unsigned]
         factor f64
         offset f64
-        min f64
-        max f64
+        min NumericValue
+        max NumericValue
         unit str
         receivers[] str
     }
@@ -36,6 +43,7 @@ erDiagram
     MessageId {
         Standard enum(u16)
         Extended enum(u32)
+        IndependentSignals enum
     }
 
     MessageTransmitter {
@@ -50,24 +58,65 @@ erDiagram
         Plain enum
     }
 
-    AttributeValuedForObjectType {
-        Raw enum(AttributeValue)
-        NetworkNode enum(str-AttributeValue)
-        MessageDefinition enum(MessageId-Option[AttributeValue])
-        Signal enum(MessageId-str-AttributeValue)
-        EnvVariable enum(str-AttributeValue)
+    AttributeValueForDatabase {
+        name str
+        value AttributeValue
+    }
+
+    AttributeValueForNode {
+        name str
+        node_name str
+        value AttributeValue
+    }
+
+    AttributeValueForMessage {
+        name str
+        message_id MessageId
+        value AttributeValue
+    }
+
+    AttributeValueForSignal {
+        name str
+        message_id MessageId
+        signal_name str
+        value AttributeValue
+    }
+
+    AttributeValueForEnvVariable {
+        name str
+        variable_name str
+        value AttributeValue
+    }
+
+    AttributeValueForRelationType {
+        NodeToSignal enum(node_name(str)-message_id(MessageId)-signal_name(str)-value(AttributeValue))
+        NodeToMessage enum(node_name(str)-message_id(MessageId)-value(AttributeValue))
     }
 
     AttributeValue {
-        U64 enum(u64)
-        I64 enum(i64)
+        Uint enum(u64)
+        Int enum(i64)
         Double enum(f64)
         String enum(str)
     }
 
+    AttributeValueType {
+        Int enum(NumericValue-NumericValue)
+        Hex enum(NumericValue-NumericValue)
+        Float enum(NumericValue-NumericValue)
+        String enum
+        Enum enum(str[])
+    }
+
+    NumericValue {
+        Uint enum(u64)
+        Int enum(i64)
+        Double enum(f64)
+    }
+
     ValueTable {
         name str
-        descriptions[] ValDescription(id(f64)-description(str))
+        descriptions[] ValDescription(id(i128)-description(str))
     }
 
     ExtendedMultiplex {
@@ -79,8 +128,8 @@ erDiagram
 
     Comment {
         Node enum(name(str)-comment(str))
-        Message enum(message_id(MessageId)-comment(str))
-        Signal enum(message_id(MessageId)-signal_name(str)-comment(str))
+        Message enum(id(MessageId)-comment(str))
+        Signal enum(message_id(MessageId)-name(str)-comment(str))
         EnvVar enum(name(str)-comment(str))
         Plain enum(comment(str))
     }
@@ -106,18 +155,16 @@ erDiagram
     }
 
     AttributeDefinition {
-        Message enum(str)
-        Node enum(str)
-        Signal enum(str)
-        EnvironmentVariable enum(str)
-        Plain enum(str)
+        Message enum(str-AttributeValueType)
+        Node enum(str-AttributeValueType)
+        Signal enum(str-AttributeValueType)
+        EnvironmentVariable enum(str-AttributeValueType)
+        Plain enum(str-AttributeValueType)
     }
 
     ValueDescription {
-        type str
-        message_id MessageId
-        name str
-        value_descriptions[] ValDescription(id(f64)-description(str))
+        Signal enum(message_id(MessageId)-name(str)-value_descriptions(ValDescription[]))
+        EnvironmentVariable enum(name(str)-value_descriptions(ValDescription[]))
     }
 
     SignalGroups {
@@ -140,14 +187,26 @@ erDiagram
     DBC ||--o{ EnvironmentVariable : ""
     DBC ||--o{ Comment : ""
     DBC ||--o{ AttributeDefinition : ""
-    DBC ||--o{ AttributeValue : ""
-    DBC ||--o{ AttributeValuedForObjectType : ""
+    DBC ||--o{ AttributeValueForDatabase : ""
+    DBC ||--o{ AttributeValueForNode : ""
+    DBC ||--o{ AttributeValueForMessage : ""
+    DBC ||--o{ AttributeValueForSignal : ""
+    DBC ||--o{ AttributeValueForEnvVariable : ""
+    DBC ||--o{ AttributeValueForRelationType : ""
     DBC ||--o{ ValueDescription : ""
     DBC ||--o{ SignalGroups : ""
     DBC ||--o{ SignalExtendedValueTypeList : ""
     DBC ||--o{ ExtendedMultiplex : ""
 
     Signal ||--|| MultiplexIndicator : ""
+    Signal ||--|| NumericValue : ""
+
+    EnvironmentVariable ||--|| NumericValue : ""
+
+    AttributeDefinition ||--|| AttributeValueType : ""
+    AttributeValueType ||--o| NumericValue : ""
+
+    ValueDescription ||--o| MessageId : ""
 
     MessageTransmitter ||--|| MessageId : ""
 
@@ -162,5 +221,13 @@ erDiagram
 
     SignalGroups ||--|| MessageId : ""
 
-    AttributeValuedForObjectType ||--o| MessageId : ""
-    AttributeValuedForObjectType ||--o| AttributeValue : ""
+    AttributeValueForMessage ||--|| MessageId : ""
+    AttributeValueForSignal ||--|| MessageId : ""
+    AttributeValueForRelationType ||--|| MessageId : ""
+
+    AttributeValueForDatabase ||--|| AttributeValue : ""
+    AttributeValueForNode ||--|| AttributeValue : ""
+    AttributeValueForMessage ||--|| AttributeValue : ""
+    AttributeValueForSignal ||--|| AttributeValue : ""
+    AttributeValueForEnvVariable ||--|| AttributeValue : ""
+    AttributeValueForRelationType ||--|| AttributeValue : ""
