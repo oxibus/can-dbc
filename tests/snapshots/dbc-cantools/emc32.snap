@@ -110,138 +110,189 @@ messages:
 environment_variables:
   - name: EMC_TrdPower
     typ: Float
-    min: 0
-    max: 20000
+    min:
+      Uint: 0
+    max:
+      Uint: 20000
     unit: W
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 1
     access_type: DummyNodeVector0
   - name: EMC_Modulation
-    typ: Integer
-    min: 0
-    max: 0
+    typ: String
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 2
     access_type: DummyNodeVector0
   - name: EMC_NoGoInfo
-    typ: Integer
-    min: 0
-    max: 0
+    typ: String
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 3
     access_type: DummyNodeVector0
   - name: EMC_Test_Stop
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 4
     access_type: DummyNodeVector0
   - name: EMC_Test_Start
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 5
     access_type: DummyNodeVector0
   - name: EMC_Test_Clear
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 6
     access_type: DummyNodeVector0
   - name: EMC_Synchronisation
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 7
     access_type: DummyNodeVector0
   - name: EMC_Polarisation
-    typ: Integer
-    min: 0
-    max: 0
+    typ: String
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 8
     access_type: DummyNodeVector0
   - name: EMC_NoGo
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 9
     access_type: DummyNodeVector0
   - name: EMC_Frequency
     typ: Float
-    min: 0
-    max: 4000000000
+    min:
+      Uint: 0
+    max:
+      Uint: 4000000000
     unit: Hz
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 10
     access_type: DummyNodeVector0
   - name: EMC_TestLevel
     typ: Float
-    min: 0
-    max: 600
+    min:
+      Uint: 0
+    max:
+      Uint: 600
     unit: Level
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 11
     access_type: DummyNodeVector0
   - name: EMC_Azimuth
     typ: Float
-    min: -180
-    max: 400
+    min:
+      Int: -180
+    max:
+      Uint: 400
     unit: deg
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 12
     access_type: DummyNodeVector0
   - name: EMC_Action_5
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 13
     access_type: DummyNodeVector0
   - name: EMC_Action_4
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 14
     access_type: DummyNodeVector0
   - name: EMC_Action_3
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 15
     access_type: DummyNodeVector0
   - name: EMC_Action_2
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 16
     access_type: DummyNodeVector0
   - name: EMC_Action_1
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 17
     access_type: DummyNodeVector0
 comments:

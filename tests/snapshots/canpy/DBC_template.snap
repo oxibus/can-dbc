@@ -148,41 +148,53 @@ messages:
           - Node2
 environment_variables:
   - name: UnrestrictedEnvVar
-    typ: Integer
-    min: 0
-    max: 0
+    typ: String
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: Nm
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 1
     access_type: DummyNodeVector0
     access_nodes:
       - Node0
   - name: RWEnvVar_wData
     typ: Integer
-    min: 0
-    max: 1234
+    min:
+      Uint: 0
+    max:
+      Uint: 1234
     unit: ""
-    initial_value: 60
+    initial_value:
+      Uint: 60
     ev_id: 2
     access_type: DummyNodeVector3
     access_nodes:
       - Node2
   - name: WriteOnlyEnvVar
     typ: Float
-    min: 0
-    max: 1234
+    min:
+      Uint: 0
+    max:
+      Uint: 1234
     unit: ""
-    initial_value: 60
+    initial_value:
+      Uint: 60
     ev_id: 3
     access_type: DummyNodeVector2
     access_nodes:
       - Node2
   - name: ReadOnlyEnvVar
     typ: Integer
-    min: 0
-    max: 100
+    min:
+      Uint: 0
+    max:
+      Uint: 100
     unit: MPH
-    initial_value: 20
+    initial_value:
+      Uint: 20
     ev_id: 4
     access_type: DummyNodeVector1
     access_nodes:

@@ -266,18 +266,24 @@ messages:
 environment_variables:
   - name: E12345678901234567890123456_0000
     typ: Integer
-    min: 0
-    max: 0
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 1
     access_type: DummyNodeVector0
   - name: E1234567890123456789012345678901
     typ: Integer
-    min: 0
-    max: 0
+    min:
+      Uint: 0
+    max:
+      Uint: 0
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 2
     access_type: DummyNodeVector0
 attribute_definitions:

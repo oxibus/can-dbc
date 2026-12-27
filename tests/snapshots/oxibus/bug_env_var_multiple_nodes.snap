@@ -12,10 +12,13 @@ nodes:
 environment_variables:
   - name: EnvVarWithMultipleNodes
     typ: Integer
-    min: 0
-    max: 1
+    min:
+      Uint: 0
+    max:
+      Uint: 1
     unit: ""
-    initial_value: 0
+    initial_value:
+      Uint: 0
     ev_id: 1
     access_type: DummyNodeVector3
     access_nodes:

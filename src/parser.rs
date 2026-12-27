@@ -40,6 +40,8 @@ pub enum DbcError {
     Pest(Box<PestError<Rule>>),
     #[error("Signal defined without an associated message")]
     SignalWithoutMessage,
+    #[error("Unknown access type: DUMMY_NODE_VECTOR{0}")]
+    UnknownAccessType(u64),
     #[error("Unknown multiplex indicator: {0}")]
     UnknownMultiplexIndicator(String),
     #[error("Unknown rule: {0:?}")]
@@ -228,17 +230,6 @@ pub(crate) fn parse_next_float(iter: &mut Pairs<Rule>, expected: Rule) -> DbcRes
 /// Helper function to parse the next string from the iterator
 pub(crate) fn parse_next_inner_str(iter: &mut Pairs<Rule>, expected: Rule) -> DbcResult<String> {
     Ok(inner_str(next_rule(iter, expected)?))
-}
-
-/// Helper to parse min/max values from a `min_max` rule
-pub(crate) fn parse_min_max_int(pair: Pair<Rule>) -> DbcResult<(i64, i64)> {
-    let mut pairs = pair.into_inner();
-
-    let min_val = parse_next_int(&mut pairs, Rule::minimum)?;
-    let max_val = parse_next_int(&mut pairs, Rule::maximum)?;
-    expect_empty(&pairs).expect("pest grammar ensures no extra items");
-
-    Ok((min_val, max_val))
 }
 
 /// Helper to parse min/max values from a `min_max` rule as `NumericValue`
