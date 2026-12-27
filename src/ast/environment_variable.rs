@@ -1,9 +1,9 @@
 use can_dbc_pest::{Pair, Rule};
 
-use crate::ast::{AccessType, EnvType};
+use crate::ast::{parse_access_type, AccessType, EnvType, NumericValue};
 use crate::parser::{
     collect_node_names, expect_empty, inner_str, next, next_optional_rule, next_rule, parse_int,
-    parse_min_max_int, single_inner_str, validated_inner, DbcError,
+    parse_min_max_numeric, single_inner_str, validated_inner, DbcError,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -11,10 +11,10 @@ use crate::parser::{
 pub struct EnvironmentVariable {
     pub name: String,
     pub typ: EnvType,
-    pub min: i64,
-    pub max: i64,
+    pub min: NumericValue,
+    pub max: NumericValue,
     pub unit: String,
-    pub initial_value: i64,
+    pub initial_value: NumericValue,
     pub ev_id: i64,
     pub access_type: AccessType,
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Vec::is_empty"))]
@@ -33,12 +33,12 @@ impl TryFrom<Pair<'_, Rule>> for EnvironmentVariable {
         let name = single_inner_str(next_rule(&mut pairs, Rule::env_var)?, Rule::env_var_name)?;
 
         // 3) Required: env var type (one of three rules)
-        let typ = next(&mut pairs)?.as_rule().try_into()?;
+        let mut typ = next(&mut pairs)?.as_rule().try_into()?;
 
         // 4) Optional: min_max
-        let (mut min, mut max) = (0i64, 0i64);
+        let (mut min, mut max) = (NumericValue::Uint(0), NumericValue::Uint(0));
         if let Some(min_max_pair) = next_optional_rule(&mut pairs, Rule::min_max) {
-            (min, max) = parse_min_max_int(min_max_pair)?;
+            (min, max) = parse_min_max_numeric(min_max_pair)?;
         }
 
         // 5) Optional: unit
@@ -48,9 +48,9 @@ impl TryFrom<Pair<'_, Rule>> for EnvironmentVariable {
         }
 
         // 6) Optional: init_value
-        let mut initial_value = 0;
+        let mut initial_value = NumericValue::Uint(0);
         if let Some(init_pair) = next_optional_rule(&mut pairs, Rule::init_value) {
-            initial_value = parse_int(&init_pair)?;
+            initial_value = init_pair.as_str().parse()?;
         }
 
         // 7) Optional: ev_id
@@ -60,7 +60,11 @@ impl TryFrom<Pair<'_, Rule>> for EnvironmentVariable {
         }
 
         // 8) Required: access_type
-        let access_type = next_rule(&mut pairs, Rule::access_type)?.try_into()?;
+        let (access_type, is_string) =
+            parse_access_type(next_rule(&mut pairs, Rule::access_type)?)?;
+        if is_string {
+            typ = EnvType::String;
+        }
 
         // 9) Remaining: zero or more node_name entries
         let access_nodes = collect_node_names(&mut pairs, Rule::node_name)?;
@@ -98,16 +102,47 @@ EV_ IUV: 0 [-22|20] "mm" 3 7 DUMMY_NODE_VECTOR0 VECTOR_XXX;
         let exp = EnvironmentVariable {
             name: "IUV".to_string(),
             typ: EnvType::Integer,
-            min: -22,
-            max: 20,
+            min: NumericValue::Int(-22),
+            max: NumericValue::Uint(20),
             unit: "mm".to_string(),
-            initial_value: 3,
+            initial_value: NumericValue::Uint(3),
             ev_id: 7,
             access_type: AccessType::DummyNodeVector0,
             access_nodes: vec!["VECTOR_XXX".to_string()],
         };
         let val = test_into::<EnvironmentVariable>(def.trim_start(), Rule::environment_variable);
         assert_eq!(val, exp);
+    }
+
+    #[test]
+    fn fractional_limits() {
+        let def = r#"EV_ Voltage: 1 [-0.5|1.5] "V" -1 3 DUMMY_NODE_VECTOR1 Node0;"#;
+        let val = test_into::<EnvironmentVariable>(def, Rule::environment_variable);
+        assert_eq!(val.typ, EnvType::Float);
+        assert_eq!(val.min, NumericValue::Double(-0.5));
+        assert_eq!(val.max, NumericValue::Double(1.5));
+        assert_eq!(val.initial_value, NumericValue::Int(-1));
+    }
+
+    #[test]
+    fn access_types() {
+        let parse = |access: &str| {
+            let def = format!(r#"EV_ Name: 0 [0|0] "" 0 2 DUMMY_NODE_VECTOR{access} Node0;"#);
+            let pair = parse(&def, Rule::environment_variable).unwrap();
+            EnvironmentVariable::try_from(pair).map(|v| (v.typ, v.access_type))
+        };
+        for (digit, access_type) in [
+            (0, AccessType::DummyNodeVector0),
+            (1, AccessType::DummyNodeVector1),
+            (2, AccessType::DummyNodeVector2),
+            (3, AccessType::DummyNodeVector3),
+        ] {
+            let access = digit.to_string();
+            assert_eq!(parse(&access), Ok((EnvType::Integer, access_type)));
+            let access = format!("800{digit}");
+            assert_eq!(parse(&access), Ok((EnvType::String, access_type)));
+        }
+        assert_eq!(parse("4"), Err(DbcError::UnknownAccessType(4)));
     }
 
     #[test]
