@@ -178,7 +178,7 @@ fn lookup_signal_by_name_none_when_missing() {
 #[test]
 fn lookup_multiplex_indicator_switch() {
     let dbc_content = Dbc::try_from(SAMPLE_DBC).unwrap();
-    let multiplexor_switch = dbc_content.message_multiplexor_switch(MessageId::Standard(3040));
+    let multiplexor_switch = dbc_content.message_multiplexor_switch(MessageId::Extended(3040));
     assert!(multiplexor_switch.is_ok());
     assert!(multiplexor_switch.as_ref().unwrap().is_some());
     assert_eq!(multiplexor_switch.unwrap().unwrap().name, "Switch");

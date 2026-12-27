@@ -82,7 +82,7 @@ value_tables:
         description: Inactive
 messages:
   - id:
-      Standard: 0
+      Extended: 274923520
     name: DriverDoorStatus
     size: 1
     transmitter: GMLAN
@@ -103,7 +103,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 0
+      Extended: 272629760
     name: Chime
     size: 5
     transmitter: NEO
@@ -184,7 +184,7 @@ messages:
         receivers:
           - GMLAN
   - id:
-      Standard: 49152
+      Extended: 270581760
     name: BlinkerStatus
     size: 5
     transmitter: GMLAN
@@ -235,7 +235,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 0
+      Extended: 270794752
     name: SteeringWheelAngle
     size: 8
     transmitter: GMLAN
@@ -256,7 +256,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 49152
+      Extended: 271368192
     name: GearShifter
     size: 8
     transmitter: GMLAN
@@ -277,7 +277,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 40960
+      Extended: 271360000
     name: GasPedalRegenCruise
     size: 8
     transmitter: GMLAN
@@ -346,7 +346,7 @@ messages:
           - GMLAN
           - NEO
   - id:
-      Standard: 0
+      Extended: 270860288
     name: BrakePedal
     size: 2
     transmitter: GMLAN
@@ -382,7 +382,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 32768
+      Extended: 275480576
     name: WheelSpeed
     size: 8
     transmitter: GMLAN
@@ -448,7 +448,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 0
+      Extended: 270598144
     name: VehicleSpeed
     size: 8
     transmitter: GMLAN
@@ -484,7 +484,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 32768
+      Extended: 276135936
     name: CruiseButtons
     size: 3
     transmitter: GMLAN
@@ -505,7 +505,7 @@ messages:
         receivers:
           - NEO
   - id:
-      Standard: 24576
+      Extended: 276127744
     name: CruiseButtons2
     size: 1
     transmitter: GMLAN
@@ -557,7 +557,7 @@ attribute_values_database:
 value_descriptions:
   - Signal:
       message_id:
-        Standard: 0
+        Extended: 274923520
       name: DriverDoorOpened
       value_descriptions:
         - id: 1
@@ -566,7 +566,7 @@ value_descriptions:
           description: Closed
   - Signal:
       message_id:
-        Standard: 49152
+        Extended: 270581760
       name: RightBlinker
       value_descriptions:
         - id: 1
@@ -575,7 +575,7 @@ value_descriptions:
           description: Inactive
   - Signal:
       message_id:
-        Standard: 49152
+        Extended: 270581760
       name: LeftBlinker
       value_descriptions:
         - id: 1
@@ -584,7 +584,7 @@ value_descriptions:
           description: Inactive
   - Signal:
       message_id:
-        Standard: 49152
+        Extended: 270581760
       name: BlinkerLight
       value_descriptions:
         - id: 1
@@ -593,7 +593,7 @@ value_descriptions:
           description: Inactive
   - Signal:
       message_id:
-        Standard: 49152
+        Extended: 271368192
       name: GearShifter
       value_descriptions:
         - id: 3
@@ -602,7 +602,7 @@ value_descriptions:
           description: Drive/Low
   - Signal:
       message_id:
-        Standard: 40960
+        Extended: 271360000
       name: CruiseControlActive
       value_descriptions:
         - id: 1
@@ -611,7 +611,7 @@ value_descriptions:
           description: Inactive
   - Signal:
       message_id:
-        Standard: 32768
+        Extended: 276135936
       name: CruiseButtons
       value_descriptions:
         - id: 6
@@ -626,7 +626,7 @@ value_descriptions:
           description: None
   - Signal:
       message_id:
-        Standard: 24576
+        Extended: 276127744
       name: LKAGapButton
       value_descriptions:
         - id: 2
