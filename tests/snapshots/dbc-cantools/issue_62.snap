@@ -33,8 +33,7 @@ new_symbols:
   - SG_MUL_VAL_
 bit_timing: []
 messages:
-  - id:
-      Extended: 0
+  - id: IndependentSignals
     name: VECTOR__INDEPENDENT_SIG_MSG
     size: 0
     transmitter: ~

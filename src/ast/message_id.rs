@@ -6,8 +6,7 @@ use crate::DbcError;
 const EXTENDED_ID_FLAG: u32 = 1 << 31;
 const MAX_STANDARD_ID: u16 = 0x7FF;
 const MAX_EXTENDED_ID: u32 = 0x1FFF_FFFF;
-/// ID of `VECTOR__INDEPENDENT_SIG_MSG`, a pseudo message with signals that do not belong to any
-/// message. It is usually written with the extended bit flag, but not always.
+/// ID of `VECTOR__INDEPENDENT_SIG_MSG`. It is usually written with the extended bit flag, but not always.
 const INDEPENDENT_SIGNALS_ID: u32 = 1 << 30;
 
 /// CAN id in header of CAN frame.
@@ -20,6 +19,9 @@ pub enum MessageId {
     /// 29 bit extended identifier without the extended bit.
     /// For the raw value of the message id including the bit for extended identifiers use the `raw()` method.
     Extended(u32),
+    /// Not a CAN identifier: `VECTOR__INDEPENDENT_SIG_MSG`, a pseudo message with the signals that
+    /// do not belong to any message.
+    IndependentSignals,
 }
 
 impl MessageId {
@@ -29,6 +31,7 @@ impl MessageId {
         match self {
             Self::Standard(id) => u32::from(id),
             Self::Extended(id) => id | EXTENDED_ID_FLAG,
+            Self::IndependentSignals => INDEPENDENT_SIGNALS_ID | EXTENDED_ID_FLAG,
         }
     }
 }
@@ -50,14 +53,15 @@ impl TryFrom<u32> for MessageId {
     ///
     /// If bit 31 is set, creates an Extended `MessageId` with bits 0-28.
     /// Some DBC files do not set it for extended identifiers, so all values over 11 bits are
-    /// Extended too. Without bit 31, values over 29 bits are out of range, except for the ID of
-    /// `VECTOR__INDEPENDENT_SIG_MSG`, which is `Standard(0)`.
+    /// Extended too. Without bit 31, values over 29 bits are out of range.
+    ///
+    /// `0x4000_0000` is `IndependentSignals`, with or without bit 31.
     fn try_from(value: u32) -> Result<Self, Self::Error> {
+        if value & !EXTENDED_ID_FLAG == INDEPENDENT_SIGNALS_ID {
+            return Ok(Self::IndependentSignals);
+        }
         if value & EXTENDED_ID_FLAG != 0 {
             return Ok(Self::Extended(value & MAX_EXTENDED_ID));
-        }
-        if value == INDEPENDENT_SIGNALS_ID {
-            return Ok(Self::Standard(0));
         }
         match u16::try_from(value) {
             Ok(id) if id <= MAX_STANDARD_ID => Ok(Self::Standard(id)),
@@ -129,10 +133,19 @@ mod tests {
             MessageId::try_from(0x2000_0000_u32),
             Err(DbcError::MessageIdOutOfRange(0x2000_0000))
         );
-        // `VECTOR__INDEPENDENT_SIG_MSG`
+    }
+
+    #[test]
+    fn independent_signals_are_not_message_zero() {
+        for id in [0x4000_0000_u32, 0xC000_0000] {
+            let id = MessageId::try_from(id).unwrap();
+            assert_eq!(id, MessageId::IndependentSignals);
+            assert_eq!(id.raw(), 0xC000_0000);
+        }
+        assert_eq!(MessageId::try_from(0_u32), Ok(MessageId::Standard(0)));
         assert_eq!(
-            MessageId::try_from(0x4000_0000_u32),
-            Ok(MessageId::Standard(0))
+            MessageId::try_from(0x8000_0000_u32),
+            Ok(MessageId::Extended(0))
         );
     }
 
