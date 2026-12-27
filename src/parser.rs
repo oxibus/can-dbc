@@ -2,6 +2,8 @@
 //! Parser module for DBC files using pest
 //!
 
+use std::str::FromStr;
+
 use can_dbc_pest::{Error as PestError, Pair, Pairs, Rule};
 
 use crate::ast::NumericValue;
@@ -184,10 +186,10 @@ pub(crate) fn inner_str(pair: Pair<Rule>) -> String {
 }
 
 /// Helper function to parse an integer from a pest pair
-pub(crate) fn parse_int(pair: &Pair<Rule>) -> DbcResult<i64> {
+pub(crate) fn parse_int<T: FromStr>(pair: &Pair<Rule>) -> DbcResult<T> {
     let value = pair.as_str();
     value
-        .parse::<i64>()
+        .parse()
         .map_err(|_| DbcError::InvalidInt(value.to_string()))
 }
 
@@ -213,7 +215,7 @@ pub(crate) fn parse_next_uint(iter: &mut Pairs<Rule>, expected: Rule) -> DbcResu
 }
 
 /// Helper function to parse the next int from the iterator
-pub(crate) fn parse_next_int(iter: &mut Pairs<Rule>, expected: Rule) -> DbcResult<i64> {
+pub(crate) fn parse_next_int<T: FromStr>(iter: &mut Pairs<Rule>, expected: Rule) -> DbcResult<T> {
     parse_int(&next_rule(iter, expected)?)
 }
 
