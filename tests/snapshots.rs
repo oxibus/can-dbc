@@ -156,7 +156,7 @@ fn parse_one_file([path]: [&Path; 1]) {
     let test = get_test_info(path);
     let buffer = fs::read(path).expect("Failed to read DBC file");
     let buffer = test.decode(&buffer);
-    let result = Dbc::try_from(buffer.as_ref());
+    let result = buffer.parse::<Dbc>();
     let is_err = result.is_err();
 
     if let Some(snapshot_path) = test.snapshot_path(is_err) {
@@ -168,8 +168,12 @@ fn parse_one_file([path]: [&Path; 1]) {
             },
             {
                 match result {
-                    Ok(v) => assert_yaml_snapshot!(test.file_name(is_err), v),
-                    Err(e) => assert_debug_snapshot!(test.file_name(is_err), e.to_string()),
+                    Ok(v) => {
+                        assert_yaml_snapshot!(test.file_name(is_err), v);
+                    }
+                    Err(e) => {
+                        assert_debug_snapshot!(test.file_name(is_err), e.to_string());
+                    }
                 }
             }
         }
